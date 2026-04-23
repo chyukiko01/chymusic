@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-Hant">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Elements Explorer</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+        body { font-family: 'DM Sans', sans-serif; }
+        .tab-active { background: #fff; color: #4f46e5; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .tab-inactive { background: rgba(255,255,255,0.4); color: #475569; }
+        .card-pulse { animation: pulse-ring 1s ease-in-out infinite; }
+        @keyframes pulse-ring {
+            0%,100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.15); opacity: 1; }
+        }
+        .vis-bar { transition: height 0.15s ease; }
+        input[type="range"] { -webkit-appearance: none; height: 8px; border-radius: 4px; background: #e2e8f0; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: #4f46e5; cursor: pointer; }
+        input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #4f46e5; cursor: pointer; border: none; }
+        .element-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .element-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+    </style>
+ </head>
+ <body data-template-id="__page-root" class="min-h-screen bg-slate-50 text-slate-800">
+  <header class="text-center pt-8 pb-4 px-4">
+   <h1 data-template-id="page-title" class="canva-text text-4xl font-bold">Music Elements Explorer 音樂元素探索</h1>
+   <p data-template-id="page-subtitle" class="canva-text mt-2 text-lg opacity-80">探索速度、力度、音高、節奏、音色與織體，並透過真實樂器音檔進行比較與測驗。</p>
+  </header>
+  <nav class="flex justify-center gap-2 px-4 mb-6" role="tablist"><button id="tab-explore" data-template-id="tab-explore-label" class="canva-button px-5 py-2.5 rounded-full text-sm font-medium tab-active transition-all" role="tab" aria-selected="true">探索 Explore</button> <button id="tab-compare" data-template-id="tab-compare-label" class="canva-button px-5 py-2.5 rounded-full text-sm font-medium tab-inactive transition-all" role="tab" aria-selected="false">比較 Compare</button> <button id="tab-quiz" data-template-id="tab-quiz-label" class="canva-button px-5 py-2.5 rounded-full text-sm font-medium tab-inactive transition-all" role="tab" aria-selected="false">測驗 Quiz</button>
+  </nav>
+  <main class="max-w-5xl mx-auto px-4 pb-12"><!-- EXPLORE MODE -->
+   <section id="view-explore">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5"><!-- Tempo -->
+     <div class="element-card bg-white rounded-2xl p-5 border-l-4 border-orange-400 shadow-sm">
+      <div class="flex items-center gap-2 mb-1"><span class="text-2xl">🥁</span>
+       <h2 data-template-id="card-tempo-title" class="canva-text font-bold text-lg">速度 Tempo</h2>
+      </div>
+      <p data-template-id="card-tempo-desc" class="canva-text text-sm opacity-70 mb-3">透過節拍快慢感受速度變化。</p>
+      <div class="flex items-center gap-3"><span class="text-xs opacity-60">慢</span> <label for="tempo-slider" class="sr-only">Tempo</label> <input id="tempo-slider" type="range" min="60" max="240" value="120" class="flex-1"> <span class="text-xs opacity-60">快</span>
+      </div>
+      <div class="flex justify-center mt-3 gap-1" id="tempo-vis"></div><button class="mt-3 w-full py-2 rounded-lg bg-orange-100 text-orange-700 font-medium text-sm hover:bg-orange-200 transition" onclick="toggleTempo()">▶ 播放</button>
+     </div><!-- Dynamics -->
+     <div class="element-card bg-white rounded-2xl p-5 border-l-4 border-red-400 shadow-sm">
+      <div class="flex items-center gap-2 mb-1"><span class="text-2xl">🔊</span>
+       <h2 data-template-id="card-dynamics-title" class="canva-text font-bold text-lg">力度 Dynamics</h2>
+      </div>
+      <p data-template-id="card-dynamics-desc" class="canva-text text-sm opacity-70 mb-3">比較聲音由弱到強的力度層次。</p>
+      <div class="flex items-center gap-3"><span class="text-xs opacity-60">pp</span> <label for="dynamics-slider" class="sr-only">Dynamics</label> <input id="dynamics-slider" type="range" min="0" max="100" value="50" class="flex-1"> <span class="text-xs opacity-60">ff</span>
+      </div>
+      <div class="flex justify-center mt-3" id="dynamics-vis">
+       <div class="w-10 h-10 rounded-full bg-red-400 transition-all"></div>
+      </div><button class="mt-3 w-full py-2 rounded-lg bg-red-100 text-red-700 font-medium text-sm hover:bg-red-200 transition" onclick="toggleDynamics()">▶ 播放</button>
+     </div><!-- Pitch -->
+     <div class="element-card bg-white rounded-2xl p-5 border-l-4 border-blue-400 shadow-sm">
+      <div class="flex items-center gap-2 mb-1"><span class="text-2xl">🎵</span>
+       <h2 data-template-id="card-pitch-title" class="canva-text font-bold text-lg">音高 Pitch</h2>
+      </div>
+      <p data-template-id="card-pitch-desc" class="canva-text text-sm opacity-70 mb-3">感受聲音由低到高的變化。</p>
+      <div class="flex items-center gap-3"><span class="text-xs opacity-60">低</span> <label for="pitch-slider" class="sr-only">Pitch</label> <input id="pitch-slider" type="range" min="100" max="1200" value="440" class="flex-1"> <span class="text-xs opacity-60">高</span>
+      </div>
+      <div class="flex justify-center mt-3" id="pitch-vis">
+       <div class="w-4 h-8 bg-blue-400 rounded transition-all vis-bar"></div>
+      </div><button class="mt-3 w-full py-2 rounded-lg bg-blue-100 text-blue-700 font-medium text-sm hover:bg-blue-200 transition" onclick="togglePitch()">▶ 播放</button>
+     </div><!-- Rhythm -->
+     <div class="element-card bg-white rounded-2xl p-5 border-l-4 border-amber-500 shadow-sm">
+      <div class="flex items-center gap-2 mb-1"><span class="text-2xl">🎶</span>
+       <h2 data-template-id="card-rhythm-title" class="canva-text font-bold text-lg">節奏 Rhythm</h2>
+      </div>
+      <p data-template-id="card-rhythm-desc" class="canva-text text-sm opacity-70 mb-3">聆聽不同節奏型，辨別拍子的排列方式。</p>
+      <div class="flex gap-2 flex-wrap"><button class="px-3 py-2 rounded-lg bg-amber-100 text-amber-800 text-sm font-medium hover:bg-amber-200 transition" onclick="playRhythm(0)">節奏 A ♩♩♩♩</button> <button class="px-3 py-2 rounded-lg bg-amber-100 text-amber-800 text-sm font-medium hover:bg-amber-200 transition" onclick="playRhythm(1)">節奏 B ♩♪♪♩</button> <button class="px-3 py-2 rounded-lg bg-amber-100 text-amber-800 text-sm font-medium hover:bg-amber-200 transition" onclick="playRhythm(2)">節奏 C ♬♬♩</button>
+      </div>
+      <div class="flex justify-center mt-3 gap-1" id="rhythm-vis"></div>
+     </div><!-- Timbre -->
+     <div class="element-card bg-white rounded-2xl p-5 border-l-4 border-teal-400 shadow-sm">
+      <div class="flex items-center gap-2 mb-1"><span class="text-2xl">🎺</span>
+       <h2 data-template-id="card-timbre-title" class="canva-text font-bold text-lg">音色 Timbre</h2>
+      </div>
+      <p data-template-id="card-timbre-desc" class="canva-text text-sm opacity-70 mb-3">比較長笛、小號、小提琴和鋼琴的真實音色。</p>
+      <div class="flex gap-2 flex-wrap"><button class="px-3 py-2 rounded-lg bg-teal-100 text-teal-800 text-sm font-medium hover:bg-teal-200 transition" onclick="playTimbre('sine')">長笛 Flute</button> <button class="px-3 py-2 rounded-lg bg-teal-100 text-teal-800 text-sm font-medium hover:bg-teal-200 transition" onclick="playTimbre('square')">小號 Trumpet</button> <button class="px-3 py-2 rounded-lg bg-teal-100 text-teal-800 text-sm font-medium hover:bg-teal-200 transition" onclick="playTimbre('sawtooth')">小提琴 Violin</button> <button class="px-3 py-2 rounded-lg bg-teal-100 text-teal-800 text-sm font-medium hover:bg-teal-200 transition" onclick="playTimbre('piano')">鋼琴 Piano</button>
+      </div>
+      <div class="flex justify-center mt-3" id="timbre-vis">
+       <div class="w-10 h-10 rounded-full bg-teal-300 transition-all"></div>
+      </div>
+     </div><!-- Texture -->
+     <div class="element-card bg-white rounded-2xl p-5 border-l-4 border-purple-400 shadow-sm">
+      <div class="flex items-center gap-2 mb-1"><span class="text-2xl">🎼</span>
+       <h2 data-template-id="card-texture-title" class="canva-text font-bold text-lg">織體 Texture</h2>
+      </div>
+      <p data-template-id="card-texture-desc" class="canva-text text-sm opacity-70 mb-3">比較單音、主調與複調的聲音層次。</p>
+      <div class="flex gap-2 flex-wrap"><button class="px-3 py-2 rounded-lg bg-purple-100 text-purple-800 text-sm font-medium hover:bg-purple-200 transition" onclick="playTexture('mono')">單音 Mono</button> <button class="px-3 py-2 rounded-lg bg-purple-100 text-purple-800 text-sm font-medium hover:bg-purple-200 transition" onclick="playTexture('homo')">主調 Homo</button> <button class="px-3 py-2 rounded-lg bg-purple-100 text-purple-800 text-sm font-medium hover:bg-purple-200 transition" onclick="playTexture('poly')">複調 Poly</button>
+      </div>
+      <div class="flex justify-center mt-3 gap-1" id="texture-vis"></div>
+     </div>
+    </div>
+   </section><!-- COMPARE MODE -->
+   <section id="view-compare" class="hidden">
+    <h2 data-template-id="compare-title" class="canva-text text-2xl font-bold text-center mb-2">音樂元素比較站</h2>
+    <p data-template-id="compare-instruction" class="canva-text text-center opacity-70 mb-6 text-sm">選擇兩組聲音進行比較，觀察它們在速度、力度、音高或音色上的差異。</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+     <div class="bg-white rounded-2xl p-5 shadow-sm">
+      <h3 data-template-id="compare-a-label" class="canva-text font-bold text-lg mb-3 text-center">聲音 A</h3><label for="compare-a-element" class="sr-only">Element A</label> <select id="compare-a-element" class="w-full p-2.5 rounded-lg border border-gray-200 mb-3 text-sm" onchange="updateComparePanel('a')"> <option value="tempo">速度 Tempo</option> <option value="dynamics">力度 Dynamics</option> <option value="pitch">音高 Pitch</option> <option value="timbre">音色 Timbre</option> </select>
+      <div id="compare-a-slider-group" class="mb-3">
+       <label for="compare-a-val" class="sr-only">Value A</label> <input id="compare-a-val" type="range" min="0" max="100" value="20" class="w-full">
+      </div>
+      <div id="compare-a-timbre-group" class="hidden mb-3 flex gap-2 flex-wrap">
+       <button class="px-3 py-2 rounded-lg bg-teal-100 text-teal-800 text-sm font-medium hover:bg-teal-200 transition flex-1" onclick="playCompareTimbre('a', 'sine')">長笛</button> <button class="px-3 py-2 rounded-lg bg-teal-100 text-teal-800 text-sm font-medium hover:bg-teal-200 transition flex-1" onclick="playCompareTimbre('a', 'square')">小號</button> <button class="px-3 py-2 rounded-lg bg-teal-100 text-teal-800 text-sm font-medium hover:bg-teal-200 transition flex-1" onclick="playCompareTimbre('a', 'sawtooth')">小提琴</button> <button class="px-3 py-2 rounded-lg bg-teal-100 text-teal-800 text-sm font-medium hover:bg-teal-200 transition flex-1" onclick="playCompareTimbre('a', 'piano')">鋼琴</button>
+      </div><button id="compare-a-play" class="w-full py-2.5 rounded-lg bg-indigo-500 text-white font-medium text-sm hover:bg-indigo-600 transition" onclick="playCompare('a')">▶ 播放 A</button>
+     </div>
+     <div class="bg-white rounded-2xl p-5 shadow-sm">
+      <h3 data-template-id="compare-b-label" class="canva-text font-bold text-lg mb-3 text-center">聲音 B</h3><label for="compare-b-element" class="sr-only">Element B</label> <select id="compare-b-element" class="w-full p-2.5 rounded-lg border border-gray-200 mb-3 text-sm" onchange="updateComparePanel('b')"> <option value="tempo">速度 Tempo</option> <option value="dynamics">力度 Dynamics</option> <option value="pitch">音高 Pitch</option> <option value="timbre">音色 Timbre</option> </select>
+      <div id="compare-b-slider-group" class="mb-3">
+       <label for="compare-b-val" class="sr-only">Value B</label> <input id="compare-b-val" type="range" min="0" max="100" value="80" class="w-full">
+      </div>
+      <div id="compare-b-timbre-group" class="hidden mb-3 flex gap-2 flex-wrap">
+       <button class="px-3 py-2 rounded-lg bg-teal-100 text-teal-800 text-sm font-medium hover:bg-teal-200 transition flex-1" onclick="playCompareTimbre('b', 'sine')">長笛</button> <button class="px-3 py-2 rounded-lg bg-teal-100 text-teal-800 text-sm font-medium hover:bg-teal-200 transition flex-1" onclick="playCompareTimbre('b', 'square')">小號</button> <button class="px-3 py-2 rounded-lg bg-teal-100 text-teal-800 text-sm font-medium hover:bg-teal-200 transition flex-1" onclick="playCompareTimbre('b', 'sawtooth')">小提琴</button> <button class="px-3 py-2 rounded-lg bg-teal-100 text-teal-800 text-sm font-medium hover:bg-teal-200 transition flex-1" onclick="playCompareTimbre('b', 'piano')">鋼琴</button>
+      </div><button id="compare-b-play" class="w-full py-2.5 rounded-lg bg-indigo-500 text-white font-medium text-sm hover:bg-indigo-600 transition" onclick="playCompare('b')">▶ 播放 B</button>
+     </div>
+    </div>
+   </section><!-- QUIZ MODE -->
+   <section id="view-quiz" class="hidden">
+    <h2 data-template-id="quiz-title" class="canva-text text-2xl font-bold text-center mb-2">音樂元素小測驗</h2>
+    <p data-template-id="quiz-instruction" class="canva-text text-center opacity-70 mb-4 text-sm">按下播放後作答，檢查你對音樂元素與樂器音色的辨識能力。</p>
+    <div class="max-w-lg mx-auto bg-white rounded-2xl p-6 shadow-sm">
+     <div class="flex justify-between items-center mb-4"><span data-template-id="quiz-score-label" class="canva-text font-medium">目前得分</span> <span id="quiz-score-val" class="font-bold text-indigo-600">0 / 0</span>
+     </div>
+     <p id="quiz-question-text" class="text-center font-medium mb-4 min-h-[3rem]"></p><button data-template-id="quiz-play-btn" class="canva-button w-full py-3 rounded-lg bg-indigo-500 text-white font-medium mb-4 hover:bg-indigo-600 transition" onclick="playQuizAudio()">▶ 播放題目聲音</button>
+     <div id="quiz-options" class="grid grid-cols-2 gap-3 mb-4"><button data-template-id="quiz-option-1" class="canva-button py-3 rounded-lg bg-gray-100 font-medium text-sm hover:bg-gray-200 transition" onclick="answerQuiz(0)">選項 1</button> <button data-template-id="quiz-option-2" class="canva-button py-3 rounded-lg bg-gray-100 font-medium text-sm hover:bg-gray-200 transition" onclick="answerQuiz(1)">選項 2</button> <button data-template-id="quiz-option-3" class="canva-button py-3 rounded-lg bg-gray-100 font-medium text-sm hover:bg-gray-200 transition" onclick="answerQuiz(2)">選項 3</button> <button data-template-id="quiz-option-4" class="canva-button py-3 rounded-lg bg-gray-100 font-medium text-sm hover:bg-gray-200 transition" onclick="answerQuiz(3)">選項 4</button>
+     </div>
+     <div id="quiz-feedback" data-template-id="quiz-feedback" class="canva-text text-center font-medium min-h-[2rem] mb-3"></div><button data-template-id="quiz-next-btn" class="canva-button w-full py-2.5 rounded-lg bg-gray-200 font-medium text-sm hover:bg-gray-300 transition hidden" id="quiz-next-btn" onclick="nextQuestion()">下一題</button>
+     <div id="quiz-summary" class="hidden text-center">
+      <p id="quiz-summary-text" class="text-xl font-bold mb-3"></p><button class="px-6 py-2.5 rounded-lg bg-indigo-500 text-white font-medium hover:bg-indigo-600 transition" onclick="startQuiz()">再玩一次 🔄</button>
+     </div>
+    </div>
+   </section>
+  </main>
+  <footer class="text-center pb-6 px-4 flex flex-col items-center gap-3"><button id="mute-btn" class="px-4 py-2 rounded-full bg-white/60 text-sm font-medium hover:bg-white/80 transition flex items-center gap-2" onclick="toggleMute()"> <i data-lucide="volume-2" style="width:16px;height:16px"></i> <span id="mute-label">靜音</span> </button>
+   <p data-template-id="footer-text" class="canva-text text-sm opacity-60">教學用途示範頁面：Music Elements Explorer</p>
+  </footer>
+  <script>
+    let ctx, masterGain, isMuted = false;
+    let activeOscs = [];
+
+    function getCtx() {
+        if (!ctx) { ctx = new AudioContext(); masterGain = ctx.createGain(); masterGain.connect(ctx.destination); }
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+    }
+
+    function stopAll() {
+        activeOscs.forEach(n => { try { n.stop(); } catch(e){} try { n.disconnect(); } catch(e){} });
+        activeOscs = [];
+    }
+
+    function playTone(freq, type, dur, vol) {
+        const c = getCtx();
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.value = freq;
+        g.gain.value = vol != null ? vol : 0.3;
+        o.connect(g); g.connect(masterGain);
+        o.start(); o.stop(c.currentTime + (dur || 0.5));
+        activeOscs.push(o);
+        o.onended = () => { activeOscs = activeOscs.filter(x => x !== o); };
+        return o;
+    }
+
+    // EMBEDDED SAMPLE AUDIO
+    const FLUTE_SAMPLE_URL = "flute.mp3";
+    const TRUMPET_SAMPLE_URL = "trumpet.mp3";
+    const VIOLIN_SAMPLE_URL = "violin.mp3";
+    const PIANO_SAMPLE_URL = "piano.mp3";
+
+    let fluteSampleBuffer = null;
+    let trumpetSampleBuffer = null;
+    let violinSampleBuffer = null;
+    let pianoSampleBuffer = null;
+
+    async function loadSampleBuffer(cacheName, url) {
+        const c = getCtx();
+        if (cacheName.value) return cacheName.value;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Audio load failed: ${url}`);
+        const arr = await response.arrayBuffer();
+        cacheName.value = await c.decodeAudioData(arr.slice(0));
+        return cacheName.value;
+    }
+
+    function playSampleBuffer(buffer, freq, vol) {
+        const c = getCtx();
+        const source = c.createBufferSource();
+        source.buffer = buffer;
+
+        const gainNode = c.createGain();
+        gainNode.gain.value = isMuted ? 0 : (vol != null ? vol : 0.7);
+
+        const targetFreq = freq || 440;
+        source.playbackRate.value = Math.max(0.85, Math.min(1.15, targetFreq / 440));
+
+        source.connect(gainNode);
+        gainNode.connect(masterGain);
+        source.start(0);
+        activeOscs.push(source);
+
+        source.onended = () => {
+            try { source.disconnect(); } catch(e) {}
+            try { gainNode.disconnect(); } catch(e) {}
+            activeOscs = activeOscs.filter(x => x !== source);
+        };
+
+        return source;
+    }
+
+    async function warmupEmbeddedSamples() {
+        try {
+            getCtx();
+        } catch(e) {}
+    }
+
+    document.addEventListener('pointerdown', warmupEmbeddedSamples, { once: true });
+
+
+    async function playFlute(freq, dur, vol) {
+        stopAll();
+        const bufferRef = { value: fluteSampleBuffer };
+        const buffer = await loadSampleBuffer(bufferRef, FLUTE_SAMPLE_URL);
+        fluteSampleBuffer = bufferRef.value;
+        return playSampleBuffer(buffer, freq, vol != null ? vol : 0.8);
+    }
+
+    async function playTrumpet(freq, dur, vol) {
+        stopAll();
+        const bufferRef = { value: trumpetSampleBuffer };
+        const buffer = await loadSampleBuffer(bufferRef, TRUMPET_SAMPLE_URL);
+        trumpetSampleBuffer = bufferRef.value;
+        return playSampleBuffer(buffer, freq, vol != null ? vol : 0.8);
+    }
+
+    async function playString(freq, dur, vol) {
+        stopAll();
+        const bufferRef = { value: violinSampleBuffer };
+        const buffer = await loadSampleBuffer(bufferRef, VIOLIN_SAMPLE_URL);
+        violinSampleBuffer = bufferRef.value;
+        return playSampleBuffer(buffer, freq, vol != null ? vol : 0.8);
+    }
+
+    async function playPiano(freq, dur, vol) {
+        stopAll();
+        const bufferRef = { value: pianoSampleBuffer };
+        const buffer = await loadSampleBuffer(bufferRef, PIANO_SAMPLE_URL);
+        pianoSampleBuffer = bufferRef.value;
+        return playSampleBuffer(buffer, freq, vol != null ? vol : 0.8);
+    }
+
+    // TEMPO
+    let tempoInterval = null;
+    function toggleTempo() {
+        if (tempoInterval) { clearInterval(tempoInterval); tempoInterval = null; stopAll(); return; }
+        const bpm = +document.getElementById('tempo-slider').value;
+        const tick = () => playTone(800, 'square', 0.05, 0.4);
+        tick();
+        tempoInterval = setInterval(tick, 60000 / bpm);
+    }
+    document.getElementById('tempo-slider').addEventListener('input', () => {
+        if (tempoInterval) { clearInterval(tempoInterval); const bpm = +document.getElementById('tempo-slider').value; tempoInterval = setInterval(() => playTone(800, 'square', 0.05, 0.4), 60000 / bpm); }
+    });
+
+    // DYNAMICS
+    let dynOsc = null;
+    function toggleDynamics() {
+        if (dynOsc) { stopAll(); dynOsc = null; return; }
+        const vol = +document.getElementById('dynamics-slider').value / 100;
+        dynOsc = playTone(440, 'sine', 3, vol * 0.5);
+        const circle = document.querySelector('#dynamics-vis div');
+        const sz = 20 + vol * 40;
+        circle.style.width = sz + 'px'; circle.style.height = sz + 'px';
+    }
+    document.getElementById('dynamics-slider').addEventListener('input', function() {
+        const circle = document.querySelector('#dynamics-vis div');
+        const v = +this.value / 100; const sz = 20 + v * 40;
+        circle.style.width = sz + 'px'; circle.style.height = sz + 'px';
+    });
+
+    // PITCH
+    let pitchOsc = null;
+    function togglePitch() {
+        if (pitchOsc) { stopAll(); pitchOsc = null; return; }
+        const freq = +document.getElementById('pitch-slider').value;
+        pitchOsc = playTone(freq, 'sine', 2, 0.3);
+        const bar = document.querySelector('#pitch-vis div');
+        const h = 8 + ((freq - 100) / 1100) * 60;
+        bar.style.height = h + 'px';
+    }
+    document.getElementById('pitch-slider').addEventListener('input', function() {
+        const bar = document.querySelector('#pitch-vis div');
+        const h = 8 + ((+this.value - 100) / 1100) * 60;
+        bar.style.height = h + 'px';
+    });
+
+    // RHYTHM
+    function playRhythm(idx) {
+        stopAll();
+        const c = getCtx();
+        const patterns = [
+            [0, 0.5, 1, 1.5],
+            [0, 0.5, 0.75, 1, 1.5],
+            [0, 0.25, 0.5, 0.75, 1.5]
+        ];
+        patterns[idx].forEach(t => {
+            const o = c.createOscillator(); const g = c.createGain();
+            o.type = 'square'; o.frequency.value = 600; g.gain.value = 0.3;
+            o.connect(g); g.connect(masterGain);
+            o.start(c.currentTime + t); o.stop(c.currentTime + t + 0.1);
+            activeOscs.push(o);
+        });
+    }
+
+    // TIMBRE
+    function playTimbre(type) {
+        stopAll();
+        if (type === 'sine') {
+            playFlute(440, 1.5, 0.3);
+        } else if (type === 'square') {
+            playTrumpet(440, 1.5, 0.3);
+        } else if (type === 'sawtooth') {
+            playString(440, 1.5, 0.3);
+        } else if (type === 'piano') {
+            playPiano(440, 1.5, 0.3);
+        } else {
+            playTone(440, type, 1.5, 0.3);
+        }
+        const circle = document.querySelector('#timbre-vis div');
+        const colors = { sine: '#5eead4', square: '#2dd4bf', sawtooth: '#14b8a6', piano: '#0d9488', triangle: '#0d9488' };
+        circle.style.background = colors[type] || '#5eead4';
+        circle.classList.add('card-pulse');
+        setTimeout(() => circle.classList.remove('card-pulse'), 1500);
+    }
+
+    // TEXTURE
+    function playTexture(type) {
+        stopAll();
+        if (type === 'mono') { playTone(440, 'sine', 2, 0.3); }
+        else if (type === 'homo') { playTone(440, 'sine', 2, 0.25); playTone(554, 'sine', 2, 0.2); playTone(659, 'sine', 2, 0.2); }
+        else { playTone(440, 'sine', 2, 0.2); setTimeout(() => playTone(554, 'triangle', 1.5, 0.2), 300); setTimeout(() => playTone(659, 'sawtooth', 1, 0.15), 600); }
+    }
+
+    // COMPARE
+    function updateComparePanel(panel) {
+        const el = document.getElementById('compare-' + panel + '-element').value;
+        const sliderGroup = document.getElementById('compare-' + panel + '-slider-group');
+        const timbreGroup = document.getElementById('compare-' + panel + '-timbre-group');
+        const playBtn = document.getElementById('compare-' + panel + '-play');
+        
+        if (el === 'timbre') {
+            sliderGroup.classList.add('hidden');
+            timbreGroup.classList.remove('hidden');
+            playBtn.classList.add('hidden');
+        } else {
+            sliderGroup.classList.remove('hidden');
+            timbreGroup.classList.add('hidden');
+            playBtn.classList.remove('hidden');
+        }
+    }
+
+    function playCompareTimbre(panel, type) {
+        stopAll();
+        if (type === 'sine') {
+            playFlute(440, 1.5, 0.3);
+        } else if (type === 'square') {
+            playTrumpet(440, 1.5, 0.3);
+        } else if (type === 'sawtooth') {
+            playString(440, 1.5, 0.3);
+        } else if (type === 'piano') {
+            playPiano(440, 1.5, 0.3);
+        } else {
+            playTone(440, type, 1.5, 0.3);
+        }
+    }
+
+    function playCompare(panel) {
+        stopAll();
+        const el = document.getElementById('compare-' + panel + '-element').value;
+        const val = +document.getElementById('compare-' + panel + '-val').value / 100;
+        if (el === 'tempo') { const bpm = 60 + val * 180; let count = 0; const iv = setInterval(() => { playTone(800, 'square', 0.05, 0.4); if (++count > 6) clearInterval(iv); }, 60000 / bpm); }
+        else if (el === 'dynamics') { playTone(440, 'sine', 1.5, val * 0.5); }
+        else if (el === 'pitch') { playTone(100 + val * 1100, 'sine', 1.5, 0.3); }
+        else if (el === 'timbre') { const types = ['sine','square','sawtooth','triangle']; playTone(440, types[Math.floor(val * 3.99)], 1.5, 0.3); }
+    }
+
+    // TABS
+    const tabs = ['explore','compare','quiz'];
+    tabs.forEach(t => {
+        document.getElementById('tab-' + t).addEventListener('click', () => {
+            stopAll(); if (tempoInterval) { clearInterval(tempoInterval); tempoInterval = null; }
+            tabs.forEach(v => {
+                document.getElementById('view-' + v).classList.toggle('hidden', v !== t);
+                document.getElementById('tab-' + v).classList.toggle('tab-active', v === t);
+                document.getElementById('tab-' + v).classList.toggle('tab-inactive', v !== t);
+                document.getElementById('tab-' + v).setAttribute('aria-selected', v === t);
+            });
+            if (t === 'quiz' && quizQ === 0) startQuiz();
+        });
+    });
+
+    // MUTE
+    function toggleMute() {
+        isMuted = !isMuted;
+        if (masterGain) masterGain.gain.value = isMuted ? 0 : 1;
+        document.getElementById('mute-label').textContent = isMuted ? '取消靜音' : '靜音';
+    }
+
+    // QUIZ
+    const questions = [
+        { q: '這段聲音展示了哪個音樂元素？', play: () => { const bpm = 200; let c = 0; const iv = setInterval(() => { playTone(800,'square',0.05,0.4); if(++c>4)clearInterval(iv); }, 60000/bpm); }, opts: ['速度 Tempo','力度 Dynamics','音高 Pitch','音色 Timbre'], ans: 0 },
+        { q: '這是什麼樂器的音色？', play: () => playFlute(440, 1.5, 0.3), opts: ['長笛 Flute','小號 Trumpet','小提琴 Violin','鋼琴 Piano'], ans: 0 },
+        { q: '這段聲音展示了哪個音樂元素？', play: () => playTone(1000,'sine',1.5,0.3), opts: ['織體 Texture','力度 Dynamics','音高 Pitch','節奏 Rhythm'], ans: 2 },
+        { q: '這段聲音展示了哪個音樂元素？', play: () => playRhythm(2), opts: ['音色 Timbre','音高 Pitch','節奏 Rhythm','力度 Dynamics'], ans: 2 },
+        { q: '這段聲音展示了哪個音樂元素？', play: () => playString(440, 1.5, 0.3), opts: ['音色 Timbre','速度 Tempo','織體 Texture','節奏 Rhythm'], ans: 0 },
+        { q: '這段聲音展示了哪個音樂元素？', play: () => { playTone(440,'sine',2,0.2); playTone(554,'sine',2,0.2); playTone(659,'sine',2,0.2); }, opts: ['節奏 Rhythm','音高 Pitch','力度 Dynamics','織體 Texture'], ans: 3 },
+        { q: '哪個速度更快？', play: () => { let c=0; const iv=setInterval(()=>{playTone(800,'square',0.05,0.4);if(++c>6)clearInterval(iv);},150); }, opts: ['很慢','慢','快','很快'], ans: 3 },
+        { q: '這個音高是高還是低？', play: () => playTone(150,'sine',1.5,0.3), opts: ['很高','高','低','很低'], ans: 3 },
+        { q: '這段聲音的力度是？', play: () => playTone(440,'sine',1.5,0.5), opts: ['很弱 pp','弱 p','強 f','很強 ff'], ans: 2 },
+        { q: '這是什麼樂器的音色？', play: () => playTrumpet(440, 1.5, 0.3), opts: ['長笛 Flute','小號 Trumpet','小提琴 Violin','鋼琴 Piano'], ans: 1 },
+        { q: '這段聲音的織體是？', play: () => playTone(440,'sine',2,0.3), opts: ['單音 Mono','主調 Homo','複調 Poly','無聲'], ans: 0 },
+        { q: '這段聲音展示了哪個音樂元素？', play: () => { let c=0; const iv=setInterval(()=>{playTone(800,'square',0.05,0.4);if(++c>4)clearInterval(iv);},60000/70); }, opts: ['音高 Pitch','速度 Tempo','音色 Timbre','織體 Texture'], ans: 1 },
+        { q: '這是什麼樂器的音色？', play: () => playPiano(440, 1.5, 0.3), opts: ['長笛 Flute','小號 Trumpet','小提琴 Violin','鋼琴 Piano'], ans: 3 },
+        { q: '這段聲音的織體是？', play: () => { playTone(440,'sine',2,0.2); setTimeout(()=>playTone(554,'triangle',1.5,0.2),300); setTimeout(()=>playString(659, 1, 0.15),600); }, opts: ['單音 Mono','主調 Homo','複調 Poly','很強'], ans: 2 },
+        { q: '這個音高是高還是低？', play: () => playTone(900,'sine',1.5,0.3), opts: ['很高','高','低','很低'], ans: 0 },
+        { q: '這段聲音的力度是？', play: () => playTone(440,'sine',1.5,0.08), opts: ['很弱 pp','弱 p','強 f','很強 ff'], ans: 0 },
+        { q: '這段是什麼節奏型態？', play: () => playRhythm(0), opts: ['均勻四拍','附點節奏','切分節奏','自由節拍'], ans: 0 },
+        { q: '這是什麼樂器的音色？', play: () => playString(440, 1.5, 0.3), opts: ['長笛 Flute','小號 Trumpet','小提琴 Violin','鋼琴 Piano'], ans: 2 },
+        { q: '這段聲音的織體是？', play: () => { playTone(440,'sine',2,0.25); playTone(554,'sine',2,0.2); playTone(659,'sine',2,0.2); }, opts: ['單音 Mono','主調 Homo','複調 Poly','靜音'], ans: 1 },
+        { q: '這段聲音展示了哪個音樂元素？', play: () => playRhythm(1), opts: ['力度 Dynamics','音高 Pitch','音色 Timbre','節奏 Rhythm'], ans: 3 },
+    ];
+    let quizPool=[], quizIdx=0, quizQ=0, quizScore=0, answered=false;
+
+    function startQuiz() {
+        quizPool = [...questions].sort(() => Math.random() - 0.5).slice(0, 10);
+        quizIdx = 0; quizScore = 0; quizQ = 1; answered = false;
+        document.getElementById('quiz-summary').classList.add('hidden');
+        document.getElementById('quiz-options').classList.remove('hidden');
+        document.querySelector('[data-template-id="quiz-play-btn"]').classList.remove('hidden');
+        document.getElementById('quiz-next-btn').classList.add('hidden');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        answered = false;
+        const q = quizPool[quizIdx];
+        document.getElementById('quiz-question-text').textContent = `第 ${quizIdx+1}/10 題：${q.q}`;
+        document.getElementById('quiz-score-val').textContent = `${quizScore} / ${quizIdx}`;
+        document.getElementById('quiz-feedback').textContent = '';
+        document.getElementById('quiz-next-btn').classList.add('hidden');
+        const btns = document.querySelectorAll('#quiz-options button');
+        btns.forEach((b, i) => { b.textContent = q.opts[i]; b.className = 'py-3 rounded-lg bg-gray-100 font-medium text-sm hover:bg-gray-200 transition'; b.disabled = false; });
+    }
+
+    function playQuizAudio() { stopAll(); quizPool[quizIdx].play(); }
+
+    function answerQuiz(i) {
+        if (answered) return;
+        answered = true;
+        const q = quizPool[quizIdx];
+        const btns = document.querySelectorAll('#quiz-options button');
+        btns.forEach((b, j) => {
+            b.disabled = true;
+            if (j === q.ans) b.className = 'py-3 rounded-lg bg-green-200 text-green-900 font-medium text-sm';
+            else if (j === i && i !== q.ans) b.className = 'py-3 rounded-lg bg-red-200 text-red-900 font-medium text-sm';
+        });
+        if (i === q.ans) { quizScore++; document.getElementById('quiz-feedback').textContent = '✅ 答對了！太棒了！'; }
+        else { document.getElementById('quiz-feedback').textContent = '❌ 再想想，正確答案是：' + q.opts[q.ans]; }
+        document.getElementById('quiz-score-val').textContent = `${quizScore} / ${quizIdx + 1}`;
+        if (quizIdx < 9) document.getElementById('quiz-next-btn').classList.remove('hidden');
+        else setTimeout(showSummary, 1500);
+    }
+
+    function nextQuestion() { quizIdx++; loadQuestion(); }
+
+    function showSummary() {
+        document.getElementById('quiz-options').classList.add('hidden');
+        document.querySelector('[data-template-id="quiz-play-btn"]').classList.add('hidden');
+        document.getElementById('quiz-next-btn').classList.add('hidden');
+        document.getElementById('quiz-feedback').textContent = '';
+        document.getElementById('quiz-question-text').textContent = '';
+        const pct = Math.round(quizScore / 10 * 100);
+        let msg = pct >= 80 ? '🎉 太厲害了！' : pct >= 50 ? '👍 不錯喔！繼續加油！' : '💪 再多練習一下吧！';
+        document.getElementById('quiz-summary-text').textContent = `得分：${quizScore}/10 (${pct}%) ${msg}`;
+        document.getElementById('quiz-summary').classList.remove('hidden');
+    }
+
+    lucide.createIcons();
+    </script>
+</body>
+</html>
